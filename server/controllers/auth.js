@@ -35,7 +35,23 @@ export async function login(req, res) {
 }
 
 export const me = async (req, res) => ok(res, await publicUser(req.user));
-export const logout = (req, res) => { res.clearCookie("token", cookie()); ok(res, {}, "Logged out"); };
+export const logout = async (req, res) => {
+  const token = req.cookies?.token;
+  if (token) {
+    let payload;
+    try { payload = jwt.verify(token, config.jwtSecret); }
+    catch { payload = null; }
+    if (payload?.id) {
+      const user = await User.findById(payload.id);
+      if (user && user.tokenVersion === payload.v) {
+        user.tokenVersion += 1;
+        await user.save();
+      }
+    }
+  }
+  res.clearCookie("token", cookie());
+  ok(res, {}, "Logged out");
+};
 
 export async function updateProfile(req, res) {
   req.user.name = v.profile.parse(req.body).name;

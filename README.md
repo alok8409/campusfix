@@ -194,6 +194,9 @@ Do not run the seed script in production. To create the first admin, register an
 - Uploaded image URLs are unguessable but not access-controlled
 - Cloudinary and the deployment steps have not been tested
 - Frontend has no automated tests
+- Logging out signs the user out on all devices
+- CSRF protection relies on the SameSite cookie and an Origin check, with no separate CSRF token
+- Reassigning a complaint does not notify the previous staff member
 
 ## Future improvements
 Email notifications, location dropdowns, real-time updates, access-controlled images.
@@ -201,7 +204,12 @@ Email notifications, location dropdowns, real-time updates, access-controlled im
 ## AI development experience
 
 ### Code0
-| Explain the complaint flow and the files involved | Traced the student, admin and staff steps to their files | Read `server/controllers/work.js`: Under Review is optional, and reassignment does not notify the previous staff member | None (explanation only) | Understood how all roles share one Issue record |
+
+| Task given to Code0 | How it helped | What I verified | Changes made | Result |
+|---|---|---|---|---|
+| Explain the complaint flow and the files involved | Traced the student, admin and staff steps to their files | Read `server/controllers/work.js`; Under Review is optional | None (explanation only) | Understood how all roles share one Issue record |
+| Match "Blk" and "Bldg" in duplicate detection | Proposed the fix and a test, and waited for approval | Ran `npm test`; the new test passes | Updated `duplicates.js` and `api.test.js` | Short forms of building names now match |
+| Review authentication and role checks | Found that logout did not revoke the JWT, and that requests without an Origin header are accepted | Ran `npm test` (11 passed) | Logout now revokes the token and a test was added | Old cookies are rejected after logout |
 
 ### Other AI assistance
-The initial implementation was generated with Claude.
+The initial implementation was generated with Claude, which was also used for setup help and for checking Code0's changes.

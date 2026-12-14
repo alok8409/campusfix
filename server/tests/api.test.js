@@ -73,6 +73,14 @@ describe("CampusFix workflows", () => {
     await request(app).post("/api/auth/login").send({ email: "s1@uni.test", password: "wrong" }).expect(401);
     await request(app).get("/api/issues/my").expect(401);
   });
+  it("revokes the old cookie after logout", async () => {
+    const logoutAgent = request.agent(app);
+    const registered = await logoutAgent.post("/api/auth/register").send(reg(4)).expect(201);
+    const setCookie = registered.headers["set-cookie"];
+    const oldCookie = setCookie[0].split(";")[0];
+    await logoutAgent.post("/api/auth/logout").expect(200);
+    await request(app).get("/api/auth/me").set("Cookie", oldCookie).expect(401);
+  });
   it("submits an issue with a photo and rejects a fake image", async () => {
     await one.post("/api/issues").field(body).attach("images", Buffer.from("not an image"), { filename: "x.png", contentType: "image/png" }).expect(400);
     await one.post("/api/issues").field(body).attach("images", Buffer.alloc(5 * 1024 * 1024 + 1), { filename: "big.png", contentType: "image/png" }).expect(400);
