@@ -201,11 +201,7 @@ Email notifications, location dropdowns, real-time updates, access-controlled im
 ## AI development experience
 
 ### Code0
-_To be filled in with 3–5 activities actually done with Code0._
-
-| Task given to Code0 | How it helped | What I verified | Changes made | Result |
-|---|---|---|---|---|
-| | | | | |
+| Explain the complaint flow and the files involved | Traced the student, admin and staff steps to their files | Read `server/controllers/work.js`: Under Review is optional, and reassignment does not notify the previous staff member | None (explanation only) | Understood how all roles share one Issue record |
 
 ### Other AI assistance
 The initial implementation was generated with Claude.

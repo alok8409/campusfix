@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { rm } from "node:fs/promises";
 import app from "../app.js";
+import { matchScore } from "../services/duplicates.js";
 import { User, Department, Issue } from "../models/index.js";
 import { UPLOAD_DIR } from "../services/storage.js";
 
@@ -39,6 +40,27 @@ afterAll(async () => {
 });
 
 describe("CampusFix workflows", () => {
+  it("treats block and building abbreviations as equivalent", () => {
+    const issue = {
+      title: "Projector not working",
+      description: "The projector does not turn on",
+      location: { building: "C Block", room: "204" },
+    };
+
+    expect(matchScore({
+      ...issue,
+      location: { building: "C Blk", room: "204" },
+    }, issue)).toBeGreaterThanOrEqual(0.32);
+
+    expect(matchScore({
+      ...issue,
+      location: { building: "Bldg C", room: "204" },
+    }, {
+      ...issue,
+      location: { building: "Building C", room: "204" },
+    })).toBeGreaterThanOrEqual(0.32);
+  });
+
   it("registers students, ignores a requested admin role, rejects duplicates", async () => {
     const res = await one.post("/api/auth/register").send({ ...reg(1), role: "admin" }).expect(201);
     expect(res.body.data.role).toBe("student");

@@ -3,7 +3,11 @@ import { CLOSED } from "../utils/constants.js";
 
 const STOP = new Set("a an the is are was in on at of to and or not no it this that with for from my there has have been very room".split(" "));
 export const normalize = (s = "") => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const compact = (s) => normalize(s).replace(/\b(block|room|building|no)\b/g, "").replace(/\s+/g, "");
+const compact = (s) => normalize(s)
+  .replace(/\b(blk)\b/g, "block")
+  .replace(/\b(bldg)\b/g, "building")
+  .replace(/\b(block|room|building|no)\b/g, "")
+  .replace(/\s+/g, "");
 const tokens = (s) => new Set(normalize(s).split(" ").filter((w) => w.length > 1 && !STOP.has(w)).map((w) => w.replace(/s$/, "")));
 
 export function similarity(a, b) {
